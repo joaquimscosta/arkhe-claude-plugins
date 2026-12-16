@@ -165,8 +165,8 @@ Every Skill requires a `SKILL.md` file with YAML frontmatter between `---` marke
 | Field | Description | Example |
 |-------|-------------|---------|
 | `allowed-tools` | Tools Claude can use without permission when Skill is active | `Read, Grep, Glob` |
-| `model` | Model to use when Skill is active | `claude-sonnet-4-20250514` |
-| `effort` | Effort level when Skill is active. Overrides session effort. | `low`, `medium`, `high`, `xhigh`, `max` |
+| `model` | Model for the turn when the user runs the Skill with `/name`. When Claude invokes the Skill, the session keeps its model. With `context: fork`, sets the forked subagent's model | `sonnet`, `opus`, `inherit` |
+| `effort` | Effort level for the rest of the current turn. Overrides session effort, but not the `CLAUDE_CODE_EFFORT_LEVEL` env var. With `context: fork`, sets the forked subagent's effort | `low`, `medium`, `high`, `xhigh`, `max` |
 | `disallowed-tools` | Tools removed from the pool while Skill is active | `AskUserQuestion` |
 | `context` | Set to `fork` to run in isolated sub-agent context | `fork` |
 | `agent` | Agent type when `context: fork` is set | `Explore`, `Plan`, `general-purpose`, or custom agent name |
@@ -249,13 +249,13 @@ When omitted, Claude uses its standard permission model.
 
 #### model
 
-Override the model used when this Skill is active.
+Set the model for the turn when the user runs this Skill with `/name`. Accepts `/model` values (such as `sonnet` or `opus`) or `inherit`.
 
 ```yaml
-model: claude-sonnet-4-20250514
+model: sonnet
 ```
 
-Use when a Skill requires specific model capabilities or when you want consistent behavior regardless of the conversation's default model.
+When Claude invokes the Skill on its own, the session keeps its current model, so don't rely on `model` for auto-invoked Skills. Plan mode, auto mode, and model restrictions can also keep the session model. With `context: fork`, `model` sets the forked subagent's model instead, which is the reliable way to pin a model for the Skill's work.
 
 #### context
 
@@ -404,7 +404,7 @@ Here's how the two fields affect invocation and context loading:
 name: code-analysis
 description: Comprehensive code quality analysis with security checks. Use when reviewing code quality, checking for vulnerabilities, or analyzing code patterns.
 allowed-tools: Read, Grep, Glob, Bash
-model: claude-sonnet-4-20250514
+model: sonnet
 context: fork
 agent: general-purpose
 hooks:
