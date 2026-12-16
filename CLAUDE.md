@@ -210,12 +210,13 @@ name: agent-name
 description: When and why to use this agent
 tools: Read, Write, Grep, Glob, Bash  # Optional - omit to inherit all
 model: sonnet  # Optional - sonnet/opus/haiku/fable, a full model ID, or 'inherit' (default)
+omitClaudeMd: true  # Optional - start without user/project/local CLAUDE.md (v2.1.271+)
 ---
 
 System prompt defining the agent's role, capabilities, and approach.
 ```
 
-**Background tool filtering**: subagents run in the background by default (Claude Code v2.1.198+), and background subagents keep every MCP tool but only these built-ins: `Read`, `Grep`, `Glob`, `LSP` (v2.1.280+), `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact` (plus `SubagentHandback` for a subagent that reports through it). Anything else in `tools` is dropped silently, with two exceptions that follow their own conditions wherever the subagent runs:
+**Background tool filtering**: subagents run in the background by default (Claude Code v2.1.198+), and background subagents keep every MCP tool but only these built-ins: `Read`, `Grep`, `Glob`, `LSP` (v2.1.280+), `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`, `REPL` (plus `SubagentHandback` for a subagent that reports through it). Anything else in `tools` is dropped silently, with two exceptions that follow their own conditions wherever the subagent runs:
 
 - `Agent` survives unless the subagent is at the nesting depth limit (3 layers by default; tune with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). **Keep `Agent` on orchestrator agents that spawn sub-agents** — e.g. `spring-boot-reviewer`, `spring-boot-upgrade-verifier`.
 - `ExitPlanMode` survives only with `permissionMode: plan`.
@@ -308,7 +309,7 @@ Hook commands have two forms. Prefer **exec form** whenever the command referenc
 - `${CLAUDE_PROJECT_DIR}` — project root, usable inline in hooks, monitor commands, and MCP/LSP server configs
 
 **Other hook gotchas**:
-- Default timeout: 600s for `command`/`http`/`mcp_tool`, 30s for `prompt`, 60s for `agent`. `UserPromptSubmit` lowers `command`/`http`/`mcp_tool` to 30s.
+- Default timeout: 600s for `command`/`http`/`mcp_tool`, 30s for `prompt`, 60s for `agent`. `UserPromptSubmit`, `Interrupt`, `PreModelSwitch`, and `PostModelSwitch` default to 30s.
 - Command hooks can no longer write to `/dev/tty` (macOS/Linux as of v2.1.139). Return `terminalSequence` in JSON output for notifications/window titles/bell, or `systemMessage` for plain user-visible text.
 - Hooks deduplicate by `command` + `args` string. HTTP hooks deduplicate by URL.
 

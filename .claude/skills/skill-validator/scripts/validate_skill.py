@@ -1032,6 +1032,7 @@ VALID_HOOK_EVENTS = {
     'CwdChanged', 'FileChanged', 'PermissionDenied', 'PostToolBatch',
     'Setup', 'StopFailure', 'TaskCreated', 'UserPromptExpansion',
     'MessageDisplay', 'DirectoryAdded', 'PreModelSwitch', 'PostModelSwitch',
+    'Interrupt', 'PreSkillShellCommand',
 }
 
 
