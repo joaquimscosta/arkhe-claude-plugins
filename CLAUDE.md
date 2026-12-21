@@ -216,10 +216,12 @@ omitClaudeMd: true  # Optional - start without user/project/local CLAUDE.md (v2.
 System prompt defining the agent's role, capabilities, and approach.
 ```
 
+**Plugin agent frontmatter**: plugin agents ignore `permissionMode`, `hooks`, `mcpServers`, and `initialPrompt` (they work only in user/project agents). Ship hooks and MCP servers at the plugin level (`hooks/hooks.json`, `.mcp.json`) instead. See [PLUGINS_COMPONENTS.md](docs/reference/PLUGINS_COMPONENTS.md#frontmatter-fields-in-plugin-agents).
+
 **Background tool filtering**: subagents run in the background by default (Claude Code v2.1.198+), and background subagents keep every MCP tool but only these built-ins: `Read`, `Grep`, `Glob`, `LSP` (v2.1.280+), `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`, `REPL` (plus `SubagentHandback` for a subagent that reports through it). Anything else in `tools` is dropped silently, with two exceptions that follow their own conditions wherever the subagent runs:
 
 - `Agent` survives unless the subagent is at the nesting depth limit (3 layers by default; tune with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). **Keep `Agent` on orchestrator agents that spawn sub-agents** — e.g. `spring-boot-reviewer`, `spring-boot-upgrade-verifier`.
-- `ExitPlanMode` survives only with `permissionMode: plan`.
+- `ExitPlanMode` survives only with `permissionMode: plan`, which plugin agents ignore, so a plugin agent never keeps `ExitPlanMode`.
 
 `AskUserQuestion`, `CodeHost`, `EndConversation`, `EnterPlanMode`, `propose_skills`, `ScheduleWakeup`, `WaitForMcpServers`, and `Workflow` are denied in both foreground and background runs — don't list them, and don't write agent prompts that depend on them. Forks (`context: fork`, as in the `verify-findings` skill) are exempt from both filters and receive the main conversation's exact tool pool. If nothing in `tools` resolves, the agent usually fails to launch.
 
