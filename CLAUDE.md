@@ -216,7 +216,7 @@ omitClaudeMd: true  # Optional - start without user/project/local CLAUDE.md (v2.
 System prompt defining the agent's role, capabilities, and approach.
 ```
 
-**Plugin agent frontmatter**: plugin agents ignore `permissionMode`, `hooks`, `mcpServers`, and `initialPrompt` (they work only in user/project agents). Ship hooks and MCP servers at the plugin level (`hooks/hooks.json`, `.mcp.json`) instead. See [PLUGINS_COMPONENTS.md](docs/reference/PLUGINS_COMPONENTS.md#frontmatter-fields-in-plugin-agents).
+**Plugin agent frontmatter**: plugin agents ignore `permissionMode`, `hooks`, `mcpServers`, and `initialPrompt` (they work only in user/project agents). Ship hooks and MCP servers at the plugin level (`<plugin>/hooks/hooks.json`, `<plugin>/.mcp.json`) instead. See [PLUGINS_COMPONENTS.md](docs/reference/PLUGINS_COMPONENTS.md#frontmatter-fields-in-plugin-agents).
 
 **Background tool filtering**: subagents run in the background by default (Claude Code v2.1.198+), and background subagents keep every MCP tool but only these built-ins: `Read`, `Grep`, `Glob`, `LSP` (v2.1.280+), `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`, `REPL` (plus `SubagentHandback` for a subagent that reports through it). Anything else in `tools` is dropped silently, with two exceptions that follow their own conditions wherever the subagent runs:
 
