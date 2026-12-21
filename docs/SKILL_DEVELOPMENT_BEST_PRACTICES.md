@@ -167,7 +167,7 @@ Every Skill requires a `SKILL.md` file with YAML frontmatter between `---` marke
 | `allowed-tools` | Tools Claude can use without permission when Skill is active | `Read, Grep, Glob` |
 | `model` | Model for the turn when the user runs the Skill with `/name`. When Claude invokes the Skill, the session keeps its model. With `context: fork`, sets the forked subagent's model | `sonnet`, `opus`, `inherit` |
 | `effort` | Effort level for the rest of the current turn. Overrides session effort, but not the `CLAUDE_CODE_EFFORT_LEVEL` env var. With `context: fork`, sets the forked subagent's effort | `low`, `medium`, `high`, `xhigh`, `max` |
-| `disallowed-tools` | Tools removed from the pool while Skill is active | `AskUserQuestion` |
+| `disallowed-tools` | Tools whose calls are denied after the skill is invoked (rest of the turn; with `context: fork`, the forked subagent's calls) | `AskUserQuestion` |
 | `context` | Set to `fork` to run in isolated sub-agent context | `fork` |
 | `agent` | Agent type when `context: fork` is set | `Explore`, `Plan`, `general-purpose`, or custom agent name |
 | `background` | With `context: fork` only. `false` waits for the forked result in the invoking turn instead of running in the background | `false` |

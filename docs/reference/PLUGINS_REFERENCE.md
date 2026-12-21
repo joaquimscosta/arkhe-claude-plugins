@@ -142,11 +142,11 @@ For component keys such as `commands` and `hooks`, [Component path forms](#compo
 | `license` | String | SPDX identifier such as `MIT` or `Apache-2.0` |
 | `keywords` | Array of strings | Discovery tags |
 | [`metadata`](#metadata) | Object | Free-form object for your own data. Claude Code doesn't read it |
-| [`icon`](#directory-listing-fields) | String | Icon for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |
-| [`documentationUrl`](#directory-listing-fields) | String | Documentation link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |
-| [`supportUrl`](#directory-listing-fields) | String | Support link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |
-| [`privacyPolicyUrl`](#directory-listing-fields) | String | Privacy policy link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |
-| [`termsOfServiceUrl`](#directory-listing-fields) | String | Terms of service link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |
+| [`icon`](#directory-listing-fields) | String | Icon for the plugin's listing in Anthropic's directory |
+| [`documentationUrl`](#directory-listing-fields) | String | Documentation link for the plugin's listing in Anthropic's directory |
+| [`supportUrl`](#directory-listing-fields) | String | Support link for the plugin's listing in Anthropic's directory |
+| [`privacyPolicyUrl`](#directory-listing-fields) | String | Privacy policy link for the plugin's listing in Anthropic's directory |
+| [`termsOfServiceUrl`](#directory-listing-fields) | String | Terms of service link for the plugin's listing in Anthropic's directory |
 | [`defaultEnabled`](#defaultenabled) | Boolean | Whether the plugin starts enabled when the user hasn't set it. Defaults to `true` |
 | `engines` | Object | The Claude Code versions that the plugin works on, as a [semver range](https://github.com/npm/node-semver#ranges) under the `claude-code` key, such as `"engines": { "claude-code": ">=2.1.400" }`. Requires Claude Code v2.1.323 or later. To keep the plugin working on v2.0.15 through v2.1.75, omit `engines`. Those versions reject the manifest with an `Unrecognized key` error when it has the field |
 | [`dependencies`](#dependencies) | Array of strings or objects | Plugins that must be enabled for this one to work |
@@ -558,7 +558,7 @@ This manifest binds a channel to the plugin's `telegram` MCP server and prompts 
 
 ## Environment variables
 
-Claude Code provides three path variables to plugin components. Reference them as `${NAME}` in the fields listed under [Where each variable resolves](#where-each-variable-resolves), and read them as environment variables in the processes that receive them.
+To refer to a plugin's files, its data, or the project, use these path variables in the [fields that resolve them](#where-each-variable-resolves):
 
 | Variable | Resolves to | Use it for |
 | :- | :- | :- |
@@ -566,9 +566,9 @@ Claude Code provides three path variables to plugin components. Reference them a
 | `${CLAUDE_PLUGIN_DATA}` | `~/.claude/plugins/data/<id>/`, created on first reference and kept across plugin updates. `<id>` is the plugin identifier with every character other than a letter, digit, `_`, or `-` replaced by `-` | Installed dependencies such as `node_modules`, generated code, and caches |
 | `${CLAUDE_PROJECT_DIR}` | The project root | Project-local scripts and config files |
 
-`${CLAUDE_PLUGIN_ROOT}` changes when the plugin updates, so don't write state there. For where the root moves and when the old directory is cleaned up, see the [loading page](https://code.claude.com/docs/en/plugins/loading.md).
+To keep files across updates, write them to the `${CLAUDE_PLUGIN_DATA}` directory, because the `${CLAUDE_PLUGIN_ROOT}` path [changes when the plugin updates](https://code.claude.com/docs/en/plugins/loading.md#find-plugins-on-disk).
 
-By default, Claude Code deletes the `${CLAUDE_PLUGIN_DATA}` directory when you uninstall the plugin from the last place it's installed. For `--keep-data` and the other cases where it stays, see [plugin uninstall](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-uninstall).
+By default, Claude Code deletes the `${CLAUDE_PLUGIN_DATA}` directory when you uninstall the plugin's only remaining installation. For `--keep-data` and the other cases where it's kept, see [plugin uninstall](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-uninstall).
 
 ### Where each variable resolves
 

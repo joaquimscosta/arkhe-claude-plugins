@@ -106,7 +106,7 @@ Through [managed settings](https://code.claude.com/docs/en/settings.md#settings-
 
 ## Understand install scopes
 
-When you install a plugin, you pick a scope, and the scope decides who the plugin is enabled for:
+You can enable a plugin for yourself, for everyone in a repository, or for yourself in one repository:
 
 * **User scope**: enabled for you in every project on this computer
 * **Project scope**: enabled for everyone who works in this repository, through the committed `.claude/settings.json`. Each collaborator still [installs it on their own machine](https://code.claude.com/docs/en/plugins/loading.md#enabled-in-project-settings-but-not-installed)
@@ -122,7 +122,7 @@ A cloud session, including one in the browser at claude.ai/code, doesn't load th
 
 ## Next steps
 
-Most people start by installing a plugin from Anthropic's official marketplace, which Claude Code adds the first time you start an interactive terminal session. Run `/plugin` in a terminal session to browse it, or follow [Install and manage plugins](https://code.claude.com/docs/en/plugins/install.md), which also covers the desktop app and VS Code. To see what's in that marketplace before you open Claude Code, browse [Claude Marketplace](https://claude.com/marketplace/plugins) on the web.
+Start by [installing a plugin](https://code.claude.com/docs/en/plugins/install.md) from Anthropic's official marketplace, which Claude Code adds the first time you start an interactive terminal session. To see what's available, run `/plugin` in a terminal session or browse [Claude Marketplace](https://claude.com/marketplace/plugins) on the web.
 
 To build your own, [Create a plugin](https://code.claude.com/docs/en/plugins/create.md) starts with an empty directory and ends with a working plugin.
 

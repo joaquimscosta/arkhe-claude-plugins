@@ -221,7 +221,7 @@ System prompt defining the agent's role, capabilities, and approach.
 - `Agent` survives unless the subagent is at the nesting depth limit (3 layers by default; tune with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). **Keep `Agent` on orchestrator agents that spawn sub-agents** — e.g. `spring-boot-reviewer`, `spring-boot-upgrade-verifier`.
 - `ExitPlanMode` survives only with `permissionMode: plan`.
 
-`AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `ScheduleWakeup`, `TaskOutput`, `WaitForMcpServers`, and `Workflow` are denied in both foreground and background runs — don't list them, and don't write agent prompts that depend on them. Forks (`context: fork`, as in the `verify-findings` skill) are exempt from both filters and receive the main conversation's exact tool pool. If nothing in `tools` resolves, the agent usually fails to launch.
+`AskUserQuestion`, `CodeHost`, `EndConversation`, `EnterPlanMode`, `propose_skills`, `ScheduleWakeup`, `WaitForMcpServers`, and `Workflow` are denied in both foreground and background runs — don't list them, and don't write agent prompts that depend on them. Forks (`context: fork`, as in the `verify-findings` skill) are exempt from both filters and receive the main conversation's exact tool pool. If nothing in `tools` resolves, the agent usually fails to launch.
 
 **Agent Naming Convention**: Use lowercase with hyphens (e.g., `code-explorer`, `systematic-debugger`)
 
@@ -306,7 +306,7 @@ Hook commands have two forms. Prefer **exec form** whenever the command referenc
 **Path placeholders available in plugins**:
 - `${CLAUDE_PLUGIN_ROOT}` — plugin's install dir (changes on each plugin update)
 - `${CLAUDE_PLUGIN_DATA}` — persistent data dir (survives plugin updates)
-- `${CLAUDE_PROJECT_DIR}` — project root, usable inline in hooks, monitor commands, and MCP/LSP server configs
+- `${CLAUDE_PROJECT_DIR}` — usually the directory the session started in (the project root), usable inline in hooks, monitor commands, and MCP/LSP server configs
 
 **Other hook gotchas**:
 - Default timeout: 600s for `command`/`http`/`mcp_tool`, 30s for `prompt`, 60s for `agent`. `UserPromptSubmit`, `Interrupt`, `PreModelSwitch`, and `PostModelSwitch` default to 30s.
