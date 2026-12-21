@@ -91,8 +91,8 @@ For per-platform install steps, see [INSTALLATION.md](INSTALLATION.md). For the 
 ### Core Plugin
 Quality control and workflow orchestration utilities.
 - **Agents**: `deep-think-partner`, `deep-researcher`, `code-explorer`, `code-architect`, `code-reviewer`, `systematic-debugger`
-- **Commands**: `/discuss`, `/double-check` (`--deep` for multi-agent review), `/develop`, `/debug` (`--deep` for agent-assisted), `/think`, `/research`
-- **Skills**: `sdlc-develop` (command-invoke), `deep-research` (auto-invoke), `workflow-orchestration` (auto-invoke), `lyra` (auto-invoke, AI prompt optimization)
+- **Commands**: `/discuss`, `/double-check` (`--deep` for multi-agent review), `/develop`, `/debug` (`--deep` for agent-assisted), `/think`, `/research`, `/context-prime` (cold-start context block for a new session)
+- **Skills**: `sdlc-develop` (command-invoke), `deep-research` (auto-invoke), `workflow-orchestration` (auto-invoke), `lyra` (auto-invoke, AI prompt optimization), `using-arkhe-skills` (cross-platform bootstrap loaded by Gemini/Codex shims)
 - **UI routes** (`sdlc-develop` Phase 1): sibling design routes — live prototype gallery ideation (via `design-intent:prototype`), Claude Design link reference (WebFetch input), Stitch prompts, existing designs, or skip. Phase 4 **VERIFY UI** gate adds a **LIVE PREVIEW** option (via devtools `arkhe-preview`). Prototype/preview routes degrade gracefully when `design-intent`/`devtools` aren't installed.
 
 ### Doc Plugin
@@ -123,7 +123,7 @@ Git workflow automation for commits, pull requests, branching, changelog generat
 Design Intent for UI development that combines AI-assisted implementation with persistent pattern memory.
 - **Agents**: `design-reviewer`, `ui-architect`, `ui-explorer`
 - **Commands**: `/setup`, `/design-intent`, `/save-patterns`, `/diary`, `/prototype`
-- **Skills**: `design-intent-specialist` (auto-invoked), `stitch-to-react` (auto-invoked), `icon-forge` (command-invoke), `prototype` (command-invoke; ships live browser gallery via `arkhe-preview` from devtools, with `--continue` to resolve the picked variant)
+- **Skills**: `design-intent-specialist` (auto-invoked), `stitch-to-react` (auto-invoked), `icon-forge` (command-invoke), `prototype` (command-invoke; live browser gallery, with `--continue` to resolve the picked variant)
 - **Use**: Build React prototypes from Figma/screenshots, capture proven patterns, maintain design-intent diaries, generate brand icon assets. `/prototype` now serves the 3 generated variations in a live browser gallery (sidebar + iframe canvas), logs the click to `events.jsonl`, and supports `/prototype --continue` to resolve the picked variant — requires `devtools` plugin (`arkhe-preview` CLI)
 
 ### Lang Plugin
@@ -154,12 +154,14 @@ Autonomous development loop with fresh context per iteration and Hat-lite builde
 ### Roadmap Plugin
 Product management, roadmap analysis, and solution architecture with multi-agent orchestration.
 - **Agents**: `product-manager`, `system-architect`, `roadmap-critic`
-- **Skills**: `pm` (auto-invoke, `--deep` for multi-agent pipeline), `roadmap` (auto-invoke, 4 modes: `status` with `--focus`, `update` with `--dry-run`/`--incremental`, `next`, `plan`; `--deep` for cross-perspective analysis), `architect` (auto-invoke, `--deep` for adversarial review, now with Write permission), `refresh` (command-invoke)
+- **Skills**: `pm` (auto-invoke, `--deep` for multi-agent pipeline), `roadmap` (auto-invoke, 4 modes, `--deep` for cross-perspective analysis), `architect` (auto-invoke, `--deep` for adversarial review, now with Write permission), `refresh` (command-invoke)
+- **Roadmap modes**: `status` with `--focus`, `update` with `--dry-run`/`--incremental`, `next`, `plan`
 - **Use**: User stories, scope assessments, prioritization, project status, gap analysis, risk mapping, module design, API design, boundary analysis, roadmap lifecycle management (PROJECT-ROADMAP.md). `--deep` mode adds: confidence scoring, Confession Pattern, cross-agent validation, adversarial architecture review
 
 ### Devtools Plugin
 Developer tooling setup and management.
-- **Skills**: `sops-setup` (command-invoke), `sops-encrypt` (command-invoke), `sops-decrypt` (command-invoke), `sops-add-key` (command-invoke), `code-env-setup` (command-invoke), `quality-stack` (command-invoke), `taskfile-setup` (command-invoke), `tilt-setup` (command-invoke), `browser-companion` (command-invoke; ships `arkhe-preview` CLI in `plugins/devtools/bin/` for cross-plugin use)
+- **Skills**: `sops-setup` (command-invoke), `sops-encrypt` (command-invoke), `sops-decrypt` (command-invoke), `sops-add-key` (command-invoke), `code-env-setup` (command-invoke), `quality-stack` (command-invoke), `taskfile-setup` (command-invoke), `tilt-setup` (command-invoke), `browser-companion` (command-invoke)
+- **CLI**: `arkhe-preview` in `plugins/devtools/bin/`, shipped by `browser-companion` for cross-plugin use
 - **Use**: SOPS + age encryption for .env files, Claude Code environment setup wizard (Global CLAUDE.md, project scaffolding, MCP servers, hooks, custom agents, keybindings, settings), multi-ecosystem quality/testing tooling audit and setup (JVM, Node.js/TypeScript, Python), Taskfile task runner setup and audit, Tilt local Kubernetes development setup and audit (Tiltfile + tilt/ modular layout, Spring Boot/Next.js/Python/external service templates, production-context safety guards, PVC persistence, JDWP debug ports, optional monitoring scaffolds), browser-companion live-preview server for agent↔browser workflows (HTTP + WebSocket + file-watcher; `arkhe-preview start --project-dir <p>` invokable from any plugin's skill via the bin/ PATH mechanism; ships brainstorm and gallery example flavors)
 
 ## Common Development Commands
