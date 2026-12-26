@@ -104,9 +104,9 @@ Use Spring Session's own auto-configuration instead.
 
 ### Spock Integration
 
-Spock removed due to Groovy 5 incompatibility.
+Spring Boot 4.0.x dropped Spock because Spock did not yet support Groovy 5. **Spring Boot 4.1 reinstated Spock support** (Spock 2.4 on Groovy 5).
 
-**Migration**: Convert Spock tests to JUnit 5 or Kotest.
+**Migration**: Upgrade to Boot 4.1+ and Spock 2.4 to keep Spock tests. Rewriting in JUnit 5 or Kotest is only needed if you must stay on 4.0.x.
 
 ### Optional Dependencies in Uber Jars
 
@@ -280,8 +280,25 @@ private AuditService auditService;
 New required annotations for test configuration:
 
 - `@AutoConfigureMockMvc` - Required for MockMvc tests
-- `@AutoConfigureTestRestTemplate` - Required for TestRestTemplate
-- `@AutoConfigureRestTestClient` - Required for RestTestClient
+- `@AutoConfigureRestTestClient` - Required for RestTestClient (preferred)
+- `@AutoConfigureTestRestTemplate` - Required for TestRestTemplate (deprecated for removal in 4.2; migrate to RestTestClient)
+
+```java
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
+class OrderApiTests {
+
+    @Autowired
+    RestTestClient client;
+
+    @Test
+    void returnsOrder() {
+        client.get().uri("/api/orders/1")
+            .exchange()
+            .expectStatus().isOk();
+    }
+}
+```
 
 ### MockitoExtension Over TestExecutionListener
 
@@ -364,8 +381,8 @@ UTF-8 charset handling improved by default.
 - [ ] Replace `@MockBean` with `@MockitoBean`
 - [ ] Replace `@SpyBean` with `@MockitoSpyBean`
 - [ ] Add `@AutoConfigureMockMvc` where needed
-- [ ] Add `@AutoConfigureTestRestTemplate` where needed
-- [ ] Migrate Spock tests to JUnit 5 (if applicable)
+- [ ] Replace `TestRestTemplate` with `RestTestClient` + `@AutoConfigureRestTestClient` (TestRestTemplate is deprecated in 4.2)
+- [ ] Spock tests: target Boot 4.1+ with Spock 2.4 (or migrate to JUnit 5 if staying on 4.0.x)
 
 ### Phase 5: Configuration
 

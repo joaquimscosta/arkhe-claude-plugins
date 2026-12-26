@@ -20,6 +20,8 @@ Token validation, claims extraction, and OAuth2 configuration.
 
 ## JWT Resource Server Configuration
 
+> **Keep bearer-token APIs stateless.** Don't combine session (form or OAuth2 login) authentication and bearer-token authentication in the same filter chain. Before Spring Security 7.2.1 / 7.1.4 / 7.0.10, `BearerTokenAuthenticationFilter` merged a session user's authorities with a bearer token's without checking they were the same user ([CVE-2026-59458](https://spring.io/security/cve-2026-59458)). If an app needs both, upgrade first and use separate `SecurityFilterChain` beans with distinct `securityMatcher`s: a `STATELESS` chain for `/api/**` and a session chain for the UI.
+
 ### Basic Setup
 
 ```java

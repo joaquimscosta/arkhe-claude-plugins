@@ -19,7 +19,12 @@ Event publishing, handling, and testing patterns for Spring Modulith.
   - [Configuration](#configuration)
   - [Custom Event Routing](#custom-event-routing)
 - [Event Publication Log](#event-publication-log)
-  - [Incomplete Publication Handling](#incomplete-publication-handling)
+  - [Schema (Modulith 2.0+, PostgreSQL)](#schema-modulith-20-postgresql)
+  - [Publication Lifecycle](#publication-lifecycle)
+  - [When Completion Is Written (Modulith 2.2+)](#when-completion-is-written-modulith-22)
+  - [Resubmitting Failed Publications](#resubmitting-failed-publications)
+  - [Staleness Monitor (2.0+)](#staleness-monitor-20)
+  - [Abandoning Publications (2.2+)](#abandoning-publications-22)
 - [Testing with Scenario API](#testing-with-scenario-api)
   - [Basic Event Testing](#basic-event-testing)
   - [State Change Verification](#state-change-verification)
@@ -261,34 +266,115 @@ public class EventExternalizationConfig {
 
 ## Event Publication Log
 
-Ensures at-least-once delivery with JDBC-backed log.
+Ensures at-least-once delivery with a JDBC-backed log. Entries are written in the original business transaction and tracked through a lifecycle.
+
+### Schema (Modulith 2.0+, PostgreSQL)
+
+Auto-created with `spring.modulith.events.jdbc.schema-initialization.enabled=true`. If you manage the schema with Flyway or Liquibase, copy the DDL for your database from the [Modulith appendix](https://docs.spring.io/spring-modulith/reference/appendix.html) rather than this excerpt.
 
 ```sql
--- Auto-created schema
-CREATE TABLE event_publication (
-    id UUID PRIMARY KEY,
-    listener_id VARCHAR(255),
-    event_type VARCHAR(255),
-    serialized_event TEXT,
-    publication_date TIMESTAMP,
-    completion_date TIMESTAMP
+CREATE TABLE IF NOT EXISTS event_publication
+(
+  id                     UUID NOT NULL,
+  listener_id            TEXT NOT NULL,
+  event_type             TEXT NOT NULL,
+  serialized_event       TEXT NOT NULL,
+  publication_date       TIMESTAMP WITH TIME ZONE NOT NULL,
+  completion_date        TIMESTAMP WITH TIME ZONE,
+  status                 TEXT,
+  completion_attempts    INT,
+  last_resubmission_date TIMESTAMP WITH TIME ZONE,
+  PRIMARY KEY (id)
 );
+CREATE INDEX IF NOT EXISTS event_publication_serialized_event_hash_idx
+  ON event_publication USING hash(serialized_event);
+CREATE INDEX IF NOT EXISTS event_publication_by_completion_date_idx
+  ON event_publication (completion_date);
 ```
 
-### Incomplete Publication Handling
+`spring.modulith.events.completion-mode=archive` also needs `event_publication_archive`, with the same columns. Upgrading from 1.x: add the `status`, `completion_attempts` and `last_resubmission_date` columns in a migration before deploying.
+
+### Publication Lifecycle
+
+| Status | Meaning |
+|--------|---------|
+| `PUBLISHED` | Stored, waiting for a listener |
+| `PROCESSING` | A listener claimed it and is running |
+| `COMPLETED` | Listener succeeded (completion date set, unless `completion-mode=delete`) |
+| `FAILED` | Listener threw, or the staleness monitor marked it stale |
+| `RESUBMITTED` | A failed publication was resubmitted and is pending again |
+| `ABANDONED` (2.2+) | Failed, and an `AbandonPolicy` decided it must never be resubmitted |
+
+### When Completion Is Written (Modulith 2.2+)
+
+```properties
+# Default: mark complete right before the listener's transaction commits.
+# Completion and the listener's own changes commit or roll back together.
+spring.modulith.events.completion=in-listener
+
+# Pre-2.2 behavior: complete in a separate transaction after the listener finishes.
+# spring.modulith.events.completion=in-interceptor
+```
+
+Listeners that are not transactional, or run in a read-only transaction, keep the separate-transaction behavior either way. With `in-listener`, a listener that commits its work but then fails can no longer leave a "done but not marked complete" publication behind, so duplicate handling on resubmission becomes rarer (idempotent listeners are still recommended).
+
+### Resubmitting Failed Publications
+
+Use `FailedEventPublications` (2.0+) to retry only failed entries, and `IncompleteEventPublications` with `ResubmissionOptions` to retry anything not completed:
 
 ```java
 @Component
-public class IncompleteEventResubmitter {
-    
-    private final IncompleteEventPublications publications;
-    
-    @Scheduled(fixedRate = 60000)  // Every minute
-    public void resubmitIncomplete() {
-        publications.resubmitIncompletePublicationsOlderThan(Duration.ofMinutes(5));
+class FailedEventResubmitter {
+
+    private final FailedEventPublications failed;
+
+    FailedEventResubmitter(FailedEventPublications failed) {
+        this.failed = failed;
+    }
+
+    @Scheduled(fixedRate = 60_000)  // every minute
+    void resubmitFailed() {
+        failed.resubmit(ResubmissionOptions.defaults()
+            .withBatchSize(50)
+            .withMinAge(Duration.ofMinutes(5)));
     }
 }
 ```
+
+Resubmission moves a publication from `FAILED` to `RESUBMITTED` and updates `last_resubmission_date`.
+
+### Staleness Monitor (2.0+)
+
+Publications stuck in `PUBLISHED`, `PROCESSING` or `RESUBMITTED` (for example after a crash) are only marked `FAILED`, and so become resubmittable, if a staleness duration is set. All durations default to zero, which leaves the monitor off.
+
+```properties
+spring.modulith.events.staleness.check-interval=1m
+spring.modulith.events.staleness.published=10m
+spring.modulith.events.staleness.processing=10m
+spring.modulith.events.staleness.resubmitted=10m
+```
+
+### Abandoning Publications (2.2+)
+
+Stop retrying after a number of completion attempts:
+
+```properties
+# Default -1 = never abandon
+spring.modulith.events.resubmission.abandon-after-attempts=5
+```
+
+Or decide per publication with one or more `AbandonPolicy` beans (consulted in `@Order`; the first `ABANDON` or `RETAIN` wins, `DEFAULT` falls through to the property):
+
+```java
+@Bean
+AbandonPolicy abandonObsoleteEvents() {
+    return publication -> publication.getEvent() instanceof LegacyOrderEvent
+        ? AbandonPolicy.Decision.ABANDON
+        : AbandonPolicy.Decision.DEFAULT;
+}
+```
+
+The decision is made only when a listener invocation fails; publications already `FAILED` before you add a policy are not abandoned retroactively. `ABANDONED` entries are persisted following `completion-mode` (update, delete or archive).
 
 ## Testing with Scenario API
 

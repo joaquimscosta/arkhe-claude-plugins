@@ -46,6 +46,18 @@ Complete dependency compatibility matrix and verification rules for Spring Boot 
 | **Testcontainers** | 1.20+ | Latest | @ServiceConnection support |
 | **Spring Modulith** | 2.0.x | 2.0.x | Bounded context modeling |
 
+### Minimum Safe Patch Levels (as of Dec 2026)
+
+Flag anything below these as a security finding. Each Boot patch manages the matching fixed Security version.
+
+| Line | Spring Boot | Spring Security | Why |
+|------|-------------|-----------------|-----|
+| 4.2 / 7.2 | 4.2.1 | 7.2.1 | CVE-2026-59458 and Authorization Server fixes (Dec 17, 2026) |
+| 4.1 / 7.1 | 4.1.4 | 7.1.4 | Same, plus Nov 19 and Jun 9, 2026 fixes |
+| 4.0 / 7.0 | 4.0.11 | 7.0.10 | Same; 4.0 open-source support is expected to end Dec 31, 2026 |
+
+Recheck https://spring.io/security before relying on this table; it ages quickly.
+
 ### Jakarta EE 11 Requirements
 
 | Component | Version | Package |
@@ -86,7 +98,8 @@ JsonMapper mapper = JsonMapper.builder().build();
 | `@SpyBean` | `@MockitoSpyBean` | Test files |
 | `@EnableGlobalMethodSecurity` | `@EnableMethodSecurity` | Security config |
 | `WebSecurityConfigurerAdapter` | `SecurityFilterChain` bean | Security config |
-| `RestTemplate` | `RestClient` or `@HttpExchange` | HTTP clients |
+| `RestTemplate`, `RestTemplateBuilder`, `RestTemplateCustomizer` | `RestClient`, `RestClient.Builder`, `RestClientCustomizer` or `@HttpExchange` | HTTP clients (deprecated for removal in Boot 4.2) |
+| `TestRestTemplate`, `@AutoConfigureTestRestTemplate` | `RestTestClient`, `@AutoConfigureRestTestClient` | Test files (deprecated for removal in Boot 4.2) |
 
 **Testing Migration Example**:
 
