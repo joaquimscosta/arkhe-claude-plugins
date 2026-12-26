@@ -53,6 +53,8 @@ See [EXAMPLES.md](EXAMPLES.md) for complete working examples including:
 - **@ApplicationModuleListener** combines `@Async` + `@Transactional(REQUIRES_NEW)` + `@TransactionalEventListener(AFTER_COMMIT)`
 - **Event Externalization** with `@Externalized` annotation for Kafka/AMQP
 - **JDBC event log** ensures at-least-once delivery
+- **Completion in the listener transaction (Modulith 2.2+)**: a publication is marked complete right before the listener's transaction commits (`spring.modulith.events.completion=in-listener`, the default), so a listener rollback also rolls back the completion. Set `in-interceptor` to complete in a separate transaction after the listener finishes (the pre-2.2 behavior). Non-transactional and read-only listeners still complete the old way.
+- **Publication lifecycle (Modulith 2.0+)**: `PUBLISHED` → `PROCESSING` → `COMPLETED` or `FAILED` → `RESUBMITTED`, plus `ABANDONED` (2.2+) for publications that must never be resubmitted. See [references/EVENTS.md](references/EVENTS.md#event-publication-log)
 
 ## Detailed References
 

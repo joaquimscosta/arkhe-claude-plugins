@@ -279,6 +279,8 @@ public class TracingFilter extends OncePerRequestFilter {
 
 ### RestClient (Spring Boot 4)
 
+Inject the auto-configured `RestClient.Builder` so tracing is applied. `RestTemplate` and `RestTemplateBuilder` are deprecated for removal in Boot 4.2, so don't instrument new code through them.
+
 ```java
 @Configuration
 public class RestClientConfig {
@@ -337,7 +339,22 @@ public class OrderRepositoryImpl {
 
 ## Async Tracing
 
-Context propagates to async operations:
+Tracing context is **not** propagated to `@Async` methods by default. With the auto-configured `AsyncTaskExecutor` (Boot 4.1+), opt in:
+
+```properties
+spring.task.execution.propagate-context=true
+```
+
+If you define your own executor, register a `ContextPropagatingTaskDecorator` bean instead:
+
+```java
+@Bean
+ContextPropagatingTaskDecorator contextPropagatingTaskDecorator() {
+    return new ContextPropagatingTaskDecorator();
+}
+```
+
+With propagation enabled:
 
 ```java
 @Service
@@ -347,7 +364,7 @@ public class AsyncOrderProcessor {
 
     @Async
     public CompletableFuture<ProcessingResult> processAsync(Order order) {
-        // Observation context automatically propagated
+        // Observation context propagated (requires propagate-context=true or a ContextPropagatingTaskDecorator)
         return Observation.createNotStarted("order.async_process", observationRegistry)
             .observe(() -> CompletableFuture.completedFuture(doProcess(order)));
     }

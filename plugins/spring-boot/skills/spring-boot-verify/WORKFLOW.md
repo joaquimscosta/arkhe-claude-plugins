@@ -77,11 +77,12 @@ Grep: @MockBean  # Deprecated test annotation
 |---------|-------|------------|
 | `@MockBean` | Deprecated | Use `@MockitoBean` |
 | `@SpyBean` | Deprecated | Use `@MockitoSpyBean` |
-| `TestRestTemplate` | Legacy | Consider `WebTestClient` |
+| `TestRestTemplate` | Deprecated for removal (Boot 4.2) | Use `RestTestClient` with `@AutoConfigureRestTestClient` |
+| `@AutoConfigureTestRestTemplate` | Deprecated for removal (Boot 4.2) | Use `@AutoConfigureRestTestClient` |
 
 **Grep Command**:
 ```bash
-Grep: @MockBean|@SpyBean  glob: **/*Test.java
+Grep: @MockBean|@SpyBean|TestRestTemplate  glob: **/*Test.java
 ```
 
 ## Step 5: Generate Verification Report

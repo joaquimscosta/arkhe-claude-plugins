@@ -39,12 +39,13 @@ See [EXAMPLES.md](EXAMPLES.md) for complete working examples including:
 - **ProblemDetail** enabled by default: `spring.mvc.problemdetails.enabled=true`
 - **API Versioning** via `version` attribute in mapping annotations
 - **@MockitoBean** replaces `@MockBean` in tests
-- **@HttpExchange** declarative HTTP clients (replaces RestTemplate patterns)
+- **@HttpExchange** declarative HTTP clients over `RestClient`
+- **RestTemplate is deprecated for removal** (Spring Framework 7.1 / Boot 4.2): `RestTemplateBuilder`, `RestTemplateCustomizer` and their auto-configuration are deprecated too. Use `RestClient.Builder` and `RestClientCustomizer`; don't generate new RestTemplate code
 - **RestTestClient** new fluent API for testing REST endpoints
 
 ## @HttpExchange Declarative Client (Spring 7)
 
-New declarative HTTP client interface (alternative to RestTemplate/WebClient):
+Declarative HTTP client interface, backed by `RestClient` (or `WebClient` for reactive apps):
 
 ```java
 @HttpExchange(url = "/users", accept = "application/json")

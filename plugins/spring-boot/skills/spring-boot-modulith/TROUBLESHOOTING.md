@@ -118,7 +118,11 @@ public void submit(Long orderId) {
 
 3. Verify event publication log (if using JDBC):
 ```sql
-SELECT * FROM event_publication WHERE completed = false;
+-- Modulith 2.0+: anything not yet completed, oldest first
+SELECT id, listener_id, event_type, status, completion_attempts, publication_date
+FROM event_publication
+WHERE completion_date IS NULL
+ORDER BY publication_date;
 ```
 
 ---
